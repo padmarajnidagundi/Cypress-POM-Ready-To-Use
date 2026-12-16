@@ -35,6 +35,7 @@ module.exports = defineConfig({
     apiUrl: 'https://reqres.in/api',
     reactAppUrl: 'https://react-redux.realworld.io',
     exampleUrl: 'https://example.cypress.io',
+    indiaRealtimeUrl: 'https://indiarealtime.com/',
     chatGptUrl: 'https://chat.openai.com',
     chatGptApiUrl: 'https://api.openai.com/v1',
     testType: {
@@ -46,7 +47,7 @@ module.exports = defineConfig({
     visualThreshold: 0.1
   },
   e2e: {
-    baseUrl: 'https://reqres.in/api', // Moved baseUrl here
+    baseUrl: 'https://indiarealtime.com/',
     specPattern: 'cypress/e2e/**/*.cy.{js,jsx,ts,tsx}',
     supportFile: 'cypress/support/e2e.js',
     // We've imported your old cypress plugins here.
