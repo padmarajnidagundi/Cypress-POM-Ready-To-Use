@@ -1,8 +1,9 @@
-# Cypress Page Object Model Framework 2026 | MCP | ChatMode | Complete E2E Testing Guide
+# Cypress Page Object Model Framework
 
-**Production-Ready Cypress Automation Framework with TypeScript, API Testing & CI/CD Integration**
+**Production-ready Cypress automation with TypeScript, API testing, Docker, and CI/CD support**
 
-> **Last Updated:** May 11, 2026 | **Version:** 2.1.0 | **Maintained by QA Professionals**
+> **Updated:** December 2026 | **Package version:** 2.1.0 | **Current stack:** Node.js 18+ / Cypress
+> 16.6.0 / TypeScript 5.9 / ESLint 9
 
 [![Node.js CI](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/actions/workflows/node.js.yml/badge.svg)](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/actions/workflows/node.js.yml)
 [![Docker CI](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/actions/workflows/docker.yml/badge.svg)](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/actions/workflows/docker.yml)
@@ -118,11 +119,11 @@ looking to implement robust end-to-end testing.
 
 ### Prerequisites
 
-- **Node.js**: Version 18.x or higher
-- **npm**: Version 8.x or higher
-- **Git**: For version control
+- **Node.js**: 18.x or newer
+- **npm**: 8.x or newer
+- **Git**: for version control
 - **Operating System**: Windows, macOS, or Linux
-- **Docker** (Optional): For containerized testing
+- **Docker** (optional): for containerized runs with the Compose v2 plugin
 
 ### Installation Steps
 
@@ -194,13 +195,13 @@ If you prefer using Docker, you can run the entire test suite in a containerized
 
 ```bash
 # Build and run tests
-docker-compose up --build cypress
+docker compose up --build cypress
 
 # Run tests in detached mode
-docker-compose up -d cypress
+docker compose up -d cypress
 
 # View test reports
-docker-compose up cypress-reports
+docker compose up cypress-reports
 # Access reports at http://localhost:8080
 ```
 
@@ -711,10 +712,10 @@ New testing capabilities are provided by:
 
 ```json
 {
-  "cypress-image-snapshot": "^4.0.1",
+  "@simonsmith/cypress-image-snapshot": "^10.0.4",
   "cypress-axe": "^1.7.0",
-  "@testing-library/cypress": "^10.0.2",
-  "cypress-real-events": "^1.14.0"
+  "@testing-library/cypress": "^10.1.3",
+  "cypress-real-events": "^1.15.0"
 }
 ```
 
@@ -747,13 +748,7 @@ cy.log('User data:', user)
 ## Contributing
 
 We welcome contributions! This project follows industry best practices and is maintained by
-experienced QA professionals.teUser()
-
-// Generate email const email = TestDataGenerator.generateEmail()
-
-// Generate password const password = TestDataGenerator.generatePassword(16, true)
-
-````
+experienced QA professionals.
 
 **Assertion Helpers:**
 
@@ -769,7 +764,7 @@ AssertionHelpers.assertElementState('[data-testid="button"]', {
   enabled: true,
   text: 'Submit'
 })
-````
+```
 
 ## Troubleshooting
 
@@ -1087,7 +1082,7 @@ npm run test:ci
 
 # GitLab CI with Docker
 test:
-  image: cypress/included:15.14.2
+  image: cypress/included:16.6.0
   script:
     - npm ci
     - npm run test:ci
@@ -1098,7 +1093,7 @@ test:
       - cypress/videos
 
 # Jenkins with Docker
-docker.image('cypress/included:15.14.2').inside {
+docker.image('cypress/included:16.6.0').inside {
     sh 'npm ci'
     sh 'npm run test:ci'
 }
@@ -1180,7 +1175,7 @@ module.exports = defineConfig({
    - Open `cypress/reports/html/report.html` in any browser
    - Reports are self-contained and can be shared
    - Support offline viewing
-   - Can b & Community
+   - Can be hosted on any static server
 
 ### Get Help
 
@@ -1199,9 +1194,9 @@ module.exports = defineConfig({
 
 ## Changelog
 
-### Version 2.1.0 (May 2026)
+### Version 2.1.0 (November 2026)
 
-- ⬆️ **Updated Cypress** from 13.17.0 to 15.14.2
+- ⬆️ **Updated Cypress** from 16.4.0 to 16.6.0
 - ⬆️ Updated `@typescript-eslint/eslint-plugin` and `parser` to 8.59.2
 - ⬆️ Updated `@testing-library/cypress` to 10.1.3
 - ⬆️ Updated `@types/node` to 22.19.18
@@ -1320,7 +1315,7 @@ New testing capabilities are provided by:
 
 ```json
 {
-  "cypress-image-snapshot": "^4.0.1",
+  "@simonsmith/cypress-image-snapshot": "^10.0.4",
   "cypress-axe": "^1.7.0",
   "@testing-library/cypress": "^10.1.3",
   "cypress-real-events": "^1.15.0"
