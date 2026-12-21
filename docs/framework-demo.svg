@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-labelledby="t d">
+  <title id="t">How the Cypress Page Object Model framework runs a test</title>
+  <desc id="d">A login spec calls a page object. The page object supplies the selectors, Cypress fills in the form in the browser, and the results are written to a Mochawesome report.</desc>
+  <style>
+    /* One 12s loop. Base styles are the finished frame, so it still reads with animation off. */
+    text { font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; font-size: 12.5px; fill: #d5dde5; white-space: pre; }
+    .ui { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .h1 { font-size: 21px; font-weight: 600; fill: #fff; }
+    .sub { font-size: 14px; fill: #9fb0bf; }
+    .file { font-size: 12.5px; fill: #9fb0bf; }
+    .k { fill: #7cc7ff; } .s { fill: #f2c777; } .g { fill: #4be0a4; }
+    .panel { fill: #182430; stroke: #2c3c4b; }
+    .bar { fill: #213140; }
+    .hl { fill: #04c38e; opacity: 0; }
+    .dark { fill: #1c2833; } .mute { fill: #5e6e7c; }
+    .cover { transform: scaleX(0); transform-box: fill-box; transform-origin: right; }
+    .prog { transform-box: fill-box; transform-origin: left; }
+    .wire { stroke: #04c38e; stroke-width: 2; fill: none; stroke-dasharray: 5 5; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hl, .cover, .login, .feed, .cursor, .res, .prog, .wire, .page { animation: 12s linear infinite; }
+      .wire { animation: flow .6s linear infinite; }
+      .page { animation-name: page; }
+      .h-visit { animation-name: h1; } .h-login { animation-name: h2; } .h-verify { animation-name: h3; }
+      .p-email { animation-name: p1; } .p-pass { animation-name: p2; }
+      .p-btn { animation-name: p3; } .p-feed { animation-name: h3; }
+      .c-email { animation-name: c1; } .c-pass { animation-name: c2; }
+      .login { animation-name: login; } .feed { animation-name: feed; } .cursor { animation-name: cursor; }
+      .prog { animation-name: prog; }
+      .r1 { animation-name: r1; } .r2 { animation-name: r2; } .r3 { animation-name: r3; }
+      .r4 { animation-name: r4; } .r5 { animation-name: r5; }
+    }
+    @keyframes flow { to { stroke-dashoffset: -10; } }
+    @keyframes page { 0%, 6% { opacity: 0; } 8%, 97% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes h1 { 0%, 3% { opacity: 0; } 4%, 11% { opacity: .28; } 12%, 100% { opacity: 0; } }
+    @keyframes h2 { 0%, 12% { opacity: 0; } 13%, 45% { opacity: .28; } 46%, 100% { opacity: 0; } }
+    @keyframes h3 { 0%, 46% { opacity: 0; } 47%, 57% { opacity: .28; } 58%, 100% { opacity: 0; } }
+    @keyframes p1 { 0%, 13% { opacity: 0; } 14%, 24% { opacity: .28; } 25%, 100% { opacity: 0; } }
+    @keyframes p2 { 0%, 25% { opacity: 0; } 26%, 35% { opacity: .28; } 36%, 100% { opacity: 0; } }
+    @keyframes p3 { 0%, 36% { opacity: 0; } 37%, 45% { opacity: .28; } 46%, 100% { opacity: 0; } }
+    @keyframes c1 { 0%, 15% { transform: scaleX(1); } 24%, 100% { transform: scaleX(0); } }
+    @keyframes c2 { 0%, 27% { transform: scaleX(1); } 35%, 100% { transform: scaleX(0); } }
+    @keyframes login { 0%, 45% { opacity: 1; } 47%, 100% { opacity: 0; } }
+    @keyframes feed { 0%, 46% { opacity: 0; } 48%, 100% { opacity: 1; } }
+    @keyframes cursor {
+      0%, 35% { opacity: 0; transform: translate(60px, 50px); }
+      36% { opacity: 1; transform: translate(60px, 50px); }
+      41%, 42% { opacity: 1; transform: none; }
+      43% { opacity: 1; transform: scale(.85); }
+      45% { opacity: 1; transform: none; }
+      47%, 100% { opacity: 0; transform: none; }
+    }
+    @keyframes prog { 0%, 4% { transform: scaleX(0); } 84%, 97% { transform: scaleX(1); opacity: 1; } 99%, 100% { transform: scaleX(1); opacity: 0; } }
+    @keyframes r1 { 0%, 56% { opacity: .25; } 58%, 97% { opacity: 1; } 100% { opacity: .25; } }
+    @keyframes r2 { 0%, 62% { opacity: .25; } 64%, 97% { opacity: 1; } 100% { opacity: .25; } }
+    @keyframes r3 { 0%, 68% { opacity: .25; } 70%, 97% { opacity: 1; } 100% { opacity: .25; } }
+    @keyframes r4 { 0%, 74% { opacity: .25; } 76%, 97% { opacity: 1; } 100% { opacity: .25; } }
+    @keyframes r5 { 0%, 82% { opacity: .25; } 84%, 97% { opacity: 1; } 100% { opacity: .25; } }
+  </style>
+
+  <rect width="960" height="470" rx="12" fill="#101a23"/>
+  <text x="24" y="40" class="ui h1">Cypress Page Object Model</text>
+  <text x="24" y="63" class="ui sub">Specs say what to test. Page objects know where things are.</text>
+
+  <!-- Spec -->
+  <rect x="24" y="84" width="284" height="264" rx="8" class="panel"/>
+  <path d="M24 114V92a8 8 0 0 1 8-8h268a8 8 0 0 1 8 8v22z" class="bar"/>
+  <text x="38" y="104" class="file">Spec: login.cy.js</text>
+  <rect x="25" y="195" width="282" height="24" class="hl h-visit"/>
+  <rect x="25" y="223" width="282" height="24" class="hl h-login"/>
+  <rect x="25" y="251" width="282" height="24" class="hl h-verify"/>
+  <text x="38" y="145"><tspan class="k">const</tspan> page = <tspan class="k">new</tspan> Login()</text>
+  <text x="38" y="183">it(<tspan class="s">'signs in'</tspan>, () =&gt; {</text>
+  <text x="38" y="211">  cy.visit(<tspan class="s">'/login'</tspan>)</text>
+  <text x="38" y="239">  page.login(email, password)</text>
+  <text x="38" y="267">  page.verifySuccessfulLogin()</text>
+  <text x="38" y="295">})</text>
+
+  <path d="M310 216h28" class="wire"/><path d="M336 210l8 6-8 6z" fill="#04c38e"/>
+
+  <!-- Page object -->
+  <rect x="346" y="84" width="270" height="264" rx="8" class="panel"/>
+  <path d="M346 114V92a8 8 0 0 1 8-8h254a8 8 0 0 1 8 8v22z" class="bar"/>
+  <text x="360" y="104" class="file">Page object: reactLogin.js</text>
+  <rect x="347" y="122" width="268" height="48" class="hl p-email"/>
+  <rect x="347" y="176" width="268" height="48" class="hl p-pass"/>
+  <rect x="347" y="230" width="268" height="48" class="hl p-btn"/>
+  <rect x="347" y="284" width="268" height="48" class="hl p-feed"/>
+  <text x="360" y="141" class="k">emailInput</text><text x="360" y="160" class="s">'input[type="email"]'</text>
+  <text x="360" y="195" class="k">passwordInput</text><text x="360" y="214" class="s">'input[type="password"]'</text>
+  <text x="360" y="249" class="k">signInButton</text><text x="360" y="268" class="s">'.btn:contains("Sign in")'</text>
+  <text x="360" y="303" class="k">feedNav</text><text x="360" y="322" class="s">'nav:contains("Your Feed")'</text>
+
+  <path d="M618 216h28" class="wire"/><path d="M644 210l8 6-8 6z" fill="#04c38e"/>
+
+  <!-- Browser -->
+  <rect x="654" y="84" width="282" height="264" rx="8" fill="#f4f7f9"/>
+  <path d="M654 114V92a8 8 0 0 1 8-8h266a8 8 0 0 1 8 8v22z" fill="#d3dce3"/>
+  <circle cx="670" cy="99" r="4" fill="#8b9aa7"/><circle cx="684" cy="99" r="4" fill="#8b9aa7"/><circle cx="698" cy="99" r="4" fill="#8b9aa7"/>
+  <rect x="712" y="90" width="212" height="18" rx="9" fill="#f4f7f9"/>
+  <g class="page">
+    <g class="login" opacity="0">
+      <text x="795" y="150" text-anchor="middle" class="ui dark" style="font-size:18px;font-weight:600">Sign in</text>
+      <rect x="684" y="168" width="222" height="36" rx="5" fill="#fff" stroke="#b4c0ca"/>
+      <text x="696" y="191" class="ui dark" style="font-size:14px">qa@example.com</text>
+      <rect x="694" y="172" width="200" height="28" fill="#fff" class="cover c-email"/>
+      <rect x="684" y="216" width="222" height="36" rx="5" fill="#fff" stroke="#b4c0ca"/>
+      <text x="696" y="239" class="ui dark" style="font-size:14px">••••••••</text>
+      <rect x="694" y="220" width="200" height="28" fill="#fff" class="cover c-pass"/>
+      <rect x="806" y="268" width="100" height="36" rx="5" fill="#04855f"/>
+      <text x="856" y="291" text-anchor="middle" class="ui" style="font-size:14px;fill:#fff">Sign in</text>
+    </g>
+    <g class="feed">
+      <text x="674" y="142" class="ui" style="font-size:14px;font-weight:600;fill:#04724f">Your Feed</text>
+      <path d="M674 151h64" stroke="#04855f" stroke-width="2"/><path d="M674 152.5h242" stroke="#d3dce3"/>
+      <g fill="#d3dce3">
+        <circle cx="686" cy="180" r="11"/><rect x="706" y="171" width="150" height="8" rx="4"/><rect x="706" y="185" width="200" height="6" rx="3"/>
+        <circle cx="686" cy="230" r="11"/><rect x="706" y="221" width="120" height="8" rx="4"/><rect x="706" y="235" width="184" height="6" rx="3"/>
+        <circle cx="686" cy="280" r="11"/><rect x="706" y="271" width="164" height="8" rx="4"/><rect x="706" y="285" width="196" height="6" rx="3"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(866 288)"><path class="cursor" opacity="0" d="M0 0v19l5-4 3.5 8 3.5-1.5-3.5-7.5h6.5z" fill="#1c2833" stroke="#fff" stroke-width="1.5"/></g>
+
+  <!-- Run -->
+  <rect x="24" y="366" width="912" height="82" rx="8" class="panel"/>
+  <text x="38" y="392"><tspan class="g">$</tspan> npm run test:ci</text>
+  <rect x="200" y="384" width="722" height="6" rx="3" fill="#2c3c4b"/>
+  <rect x="200" y="384" width="722" height="6" rx="3" fill="#04c38e" class="prog"/>
+  <g class="res r1"><text x="38" y="428" class="ui" style="font-size:14px"><tspan class="g">✓</tspan> UI tests</text></g>
+  <g class="res r2"><text x="190" y="428" class="ui" style="font-size:14px"><tspan class="g">✓</tspan> API tests</text></g>
+  <g class="res r3"><text x="350" y="428" class="ui" style="font-size:14px"><tspan class="g">✓</tspan> Accessibility</text></g>
+  <g class="res r4"><text x="530" y="428" class="ui" style="font-size:14px"><tspan class="g">✓</tspan> Security</text></g>
+  <g class="res r5"><text x="740" y="428" class="ui" style="font-size:14px"><tspan class="g">→</tspan> Mochawesome report</text></g>
+</svg>

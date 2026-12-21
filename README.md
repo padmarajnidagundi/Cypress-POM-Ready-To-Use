@@ -2,7 +2,8 @@
 
 **Production-ready Cypress automation with TypeScript, API testing, Docker, and CI/CD support**
 
-> **Updated:** December 2026 | **Package version:** 2.1.0 | **Current stack:** Node.js 18+ / Cypress 16.6.0 / TypeScript 5.9 / ESLint 9
+> **Updated:** December 2026 | **Package version:** 2.1.0 | **Current stack:** Node.js 18+ / Cypress
+> 16.6.0 / TypeScript 5.9 / ESLint 9
 
 [![Node.js CI](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/actions/workflows/node.js.yml/badge.svg)](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/actions/workflows/node.js.yml)
 [![Docker CI](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/actions/workflows/docker.yml/badge.svg)](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/actions/workflows/docker.yml)
@@ -13,6 +14,8 @@
 [![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://github.com/prettier/prettier)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/padmarajnidagundi/Cypress-POM-Ready-To-Use)
+
+![Animation: a login spec calls the Login page object, Cypress fills in the form using its selectors, and the run ends with a Mochawesome report](docs/framework-demo.svg)
 
 ## Table of Contents
 
@@ -35,6 +38,8 @@
 - [Contributing](#contributing)
 - [Support & Community](#support--community)
 - [License](#license)
+- [Cypress Testing FAQ](#cypress-testing-faq)
+- [Questions?](#questions)
 
 ## Overview
 
@@ -1225,8 +1230,6 @@ module.exports = defineConfig({
 - Initial release with Page Object Model
 - Basic UI and API testing support
 
-## Frequently Asked Questions (FAQ)
-
 ## Advanced Features
 
 ### Visual Regression Testing
@@ -2063,3 +2066,76 @@ jobs:
 
 > **Tip:** The `cypress/chatmode/ui-testing-best-practices.md` file is an excellent system prompt
 > addition for any agent when working on UI test files in this repository..
+
+---
+
+## Cypress Testing FAQ
+
+For configuration and Docker problems, see the [setup FAQ](#faq).
+
+### What is the Page Object Model in Cypress?
+
+It is a way to keep selectors and page actions in one class per page, separate from the tests. When
+the UI changes, you update the page object instead of every spec that uses it.
+
+### How do I add a new page object?
+
+Create a class in `cypress/pageObjects/` that extends `BasePage`, then import it in your spec.
+`BasePage` gives you `visit()`, `getElement()`, `getByTestId()` and `containsText()`.
+`reactLogin.js` is a good example to copy.
+
+### Can I write tests in TypeScript?
+
+Yes. Cypress picks up both `.cy.js` and `.cy.ts` files under `cypress/e2e/`, so you can mix them.
+
+### How do I run a single spec?
+
+```bash
+npx cypress run --spec "cypress/e2e/ui/basePage.cy.js"
+```
+
+### Why does `npm run test:parallel` fail on my machine?
+
+Cypress only runs in parallel when it records to Cypress Cloud. You need a `projectId` in
+`cypress.config.js`, a record key, and the `--record` flag. Without a Cloud account, use
+`npm run test:ci`.
+
+### Where are the test reports?
+
+Mochawesome writes HTML reports to `cypress/reports/html`. Failure screenshots are saved in
+`mochawesome-report/assets`.
+
+### Does this repository include an MCP server?
+
+No. It includes Markdown templates in `cypress/chatmode/` that you can share with an AI assistant
+through a standard filesystem MCP server. See
+[MCP integration](#mcp-model-context-protocol-integration) for the setup.
+
+### Can I use this framework in a commercial project?
+
+Yes. It is released under the MIT License.
+
+## Questions?
+
+If you have any questions:
+
+- 💬 Open a
+  [GitHub Discussion](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/discussions)
+- 🐛 Report bugs via
+  [GitHub Issues](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/issues)
+- 📧 Email: padmaraj dot nidagundi at gmail.com
+
+**Response time:** Typically 24-48 hours.
+
+---
+
+### First-Time Contributors Welcome! 👋👋👋👋👋👋
+
+New to open source? No problem! Look for issues tagged
+[`good first issue`](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+or
+[`help wanted`](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22),
+and read the [contributing guide](CONTRIBUTING.md) before you start. We provide mentorship and
+guidance to help you succeed.
+
+**Thank you for making test automation better for everyone!** 🚀
