@@ -14,6 +14,8 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/padmarajnidagundi/Cypress-POM-Ready-To-Use)
 
+![Animation: a login spec calls the Login page object, Cypress fills in the form using its selectors, and the run ends with a Mochawesome report](docs/framework-demo.svg)
+
 ## Table of Contents
 
 - [Overview](#overview)
@@ -35,6 +37,8 @@
 - [Contributing](#contributing)
 - [Support & Community](#support--community)
 - [License](#license)
+- [Cypress Testing FAQ](#cypress-testing-faq)
+- [Questions?](#questions)
 
 ## Overview
 
@@ -1231,15 +1235,6 @@ module.exports = defineConfig({
 - Initial release with Page Object Model
 - Basic UI and API testing support
 
-## Frequently Asked Questions (FAQ)always()
-
-run: npm run test:report
-
-- name: Upload Test Report if: always() uses: actions/upload-artifact@v4 with: name: test-report
-  path: cypress/reports/html
-
-````
-
 ## Advanced Features
 
 ### Visual Regression Testing
@@ -1254,7 +1249,7 @@ describe('Visual Tests', () => {
     cy.matchImageSnapshot('homepage')
   })
 })
-````
+```
 
 Configuration in cypress.config.js:
 
@@ -2076,3 +2071,76 @@ jobs:
 
 > **Tip:** The `cypress/chatmode/ui-testing-best-practices.md` file is an excellent system prompt
 > addition for any agent when working on UI test files in this repository..
+
+---
+
+## Cypress Testing FAQ
+
+For configuration and Docker problems, see the [setup FAQ](#faq).
+
+### What is the Page Object Model in Cypress?
+
+It is a way to keep selectors and page actions in one class per page, separate from the tests. When
+the UI changes, you update the page object instead of every spec that uses it.
+
+### How do I add a new page object?
+
+Create a class in `cypress/pageObjects/` that extends `BasePage`, then import it in your spec.
+`BasePage` gives you `visit()`, `getElement()`, `getByTestId()` and `containsText()`.
+`reactLogin.js` is a good example to copy.
+
+### Can I write tests in TypeScript?
+
+Yes. Cypress picks up both `.cy.js` and `.cy.ts` files under `cypress/e2e/`, so you can mix them.
+
+### How do I run a single spec?
+
+```bash
+npx cypress run --spec "cypress/e2e/ui/basePage.cy.js"
+```
+
+### Why does `npm run test:parallel` fail on my machine?
+
+Cypress only runs in parallel when it records to Cypress Cloud. You need a `projectId` in
+`cypress.config.js`, a record key, and the `--record` flag. Without a Cloud account, use
+`npm run test:ci`.
+
+### Where are the test reports?
+
+Mochawesome writes HTML reports to `cypress/reports/html`. Failure screenshots are saved in
+`mochawesome-report/assets`.
+
+### Does this repository include an MCP server?
+
+No. It includes Markdown templates in `cypress/chatmode/` that you can share with an AI assistant
+through a standard filesystem MCP server. See
+[MCP integration](#mcp-model-context-protocol-integration) for the setup.
+
+### Can I use this framework in a commercial project?
+
+Yes. It is released under the MIT License.
+
+## Questions?
+
+If you have any questions:
+
+- 💬 Open a
+  [GitHub Discussion](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/discussions)
+- 🐛 Report bugs via
+  [GitHub Issues](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/issues)
+- 📧 Email: padmaraj dot nidagundi at gmail.com
+
+**Response time:** Typically 24-48 hours.
+
+---
+
+### First-Time Contributors Welcome! 👋👋👋👋👋👋
+
+New to open source? No problem! Look for issues tagged
+[`good first issue`](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+or
+[`help wanted`](https://github.com/padmarajnidagundi/Cypress-POM-Ready-To-Use/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22),
+and read the [contributing guide](CONTRIBUTING.md) before you start. We provide mentorship and
+guidance to help you succeed.
+
+**Thank you for making test automation better for everyone!** 🚀
