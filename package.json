@@ -87,7 +87,7 @@
     "cypress": "^16.6.0",
     "cypress-axe": "^1.7.0",
     "cypress-mochawesome-reporter": "^4.0.2",
-    "cypress-real-events": "^1.15.0",
+    "cypress-real-events": "^1.15.1",
     "eslint": "^9.39.4",
     "eslint-plugin-cypress": "^6.4.1",
     "globals": "^15.15.0",
@@ -98,6 +98,11 @@
     "mochawesome-report-generator": "^6.3.2",
     "prettier": "^3.8.3",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "cypress-axe": {
+      "cypress": "$cypress"
+    }
   },
   "engines": {
     "node": ">=18.0.0"
